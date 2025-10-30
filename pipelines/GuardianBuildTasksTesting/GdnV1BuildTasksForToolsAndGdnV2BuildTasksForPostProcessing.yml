@@ -1,0 +1,76 @@
+# Pipeline for testing GDN v1 build tasks for tools and GDN v2 build tasks for post processing
+
+parameters: # parameters are shown up in ADO UI in a build queue time
+- name: 'AgentPool'
+  displayName: 'Agent Pool'
+  type: string
+  default: 'Integration'
+  values:
+  - Azure Pipelines
+  - Integration
+- name: 'VmImage'
+  displayName: 'VM Image'
+  type: string
+  default: 'windows-2019'
+  values:
+  - windows-2019
+  - vs2017-win2016
+  - ubuntu-20.04
+  - ubuntu-18.04
+  - ubuntu-16.04
+  - macOS-10.15
+  - macOS-10.14
+  - internal-macos-10.15
+- name: 'BuildConfiguration'
+  displayName: 'Build Configuration'
+  type: string
+  default: 'Debug'
+- name: 'BuildPlatform'
+  displayName: 'Build Platform'
+  type: string
+  default: 'Any CPU'
+- name: 'debug'
+  displayName: 'Enable debug output'
+  type: boolean
+  default: false
+- name: 'IncludeHigherPriorityTestSuites'
+  displayName: 'Include Higher Priority Test Suites'
+  type: boolean
+  default: true
+- name: 'TestSuite'
+  displayName: 'Test Suite'
+  type: string
+  default: 'P0'
+  values:
+  - P0
+  - P1
+  - P2
+
+variables:
+  AgentPoolName: ${{ parameters.AgentPool }}
+  VmImage:  ${{ parameters.VmImage }}
+  BuildConfiguration: ${{ parameters.BuildConfiguration }}
+  BuildPlatform: ${{ parameters.BuildPlatform }}
+  system.debug: ${{ parameters.debug }}
+  IncludeHigherPriorityTestSuites: ${{ parameters.IncludeHigherPriorityTestSuites }}
+  TestSuite: ${{ parameters.TestSuite }}
+
+pool:
+  name: $(AgentPoolName)
+  vmImage: $(VmImage)
+
+steps:
+- template: /templates/BuildSetup.yml
+  parameters:
+    BuildConfiguration: $(BuildConfiguration)
+    BuildPlatform: $(BuildPlatform)
+
+- template: /templates/GdnV1BuildTasksForTools.yml
+  parameters:
+    IncludeHigherPriorityTestSuites: $(IncludeHigherPriorityTestSuites)
+    TestSuite: $(TestSuite)
+
+- template: /templates/AllGdnV2BuildTasksForPostProcessing.yml
+  parameters:
+    IncludeHigherPriorityTestSuites: $(IncludeHigherPriorityTestSuites)
+    TestSuite: $(TestSuite)

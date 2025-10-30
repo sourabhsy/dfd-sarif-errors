@@ -1,0 +1,33 @@
+trigger:
+- main
+
+variables:
+  buildConfiguration: 'Release'
+
+stages:
+- stage: Build
+  jobs:
+  - job: BuildAndTest
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - task: UseDotNet@2
+      inputs:
+        packageType: 'sdk'
+        version: '8.x'
+        
+- stage: SecurityScan
+  dependsOn: Build
+  jobs:
+  - job: SecurityAnalysis
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - checkout: self
+    
+    - task: MicrosoftSecurityDevOps@1
+      displayName: 'Security Scanning'
+      inputs:
+        categories: 'iac, dependencies, secrets'
+        tools: 'trivy'
+      continueOnError: true

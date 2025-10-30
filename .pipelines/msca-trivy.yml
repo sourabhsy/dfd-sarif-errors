@@ -1,0 +1,16 @@
+trigger: none
+
+pool:
+  vmImage: 'windows-latest'
+
+steps:
+- task: MSCA@1
+  displayName: 'Microsoft Security Code Analysis'
+  inputs:
+    config: trivy
+- task: PowerShell@2
+  displayName: 'Display Trivy.json'
+  inputs:
+    targetType: 'inline'
+    script: 'Get-Content -Path ''$(Build.SourcesDirectory)\.gdn\.r\Trivy\001\Trivy.json'' -Raw'
+  
